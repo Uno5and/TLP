@@ -1,0 +1,217 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>THE LAST PROTOCOL · 最终协议</title>
+<script src="js/config.js"></script>
+<script src="levels/zone01.js"></script>
+<script src="levels/zone02.js"></script>
+<script src="levels/zone03.js"></script>
+<script src="js/mimic.js"></script>
+<script src="js/mechanism.js"></script>
+<script src="js/wreckage.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/enemy.js"></script>
+<script src="levels/network.js"></script>
+<script src="js/carrier.js"></script>
+<script src="game.js"></script>
+<script src="js/audio.js"></script>
+<script src="art.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="最终协议，横版机械废墟解谜游戏"></canvas>
+<div class="shade"></div>
+<header>
+  <div class="brand">
+    <h1 aria-label="The Last Protocol"><svg class="mark" viewBox="0 0 36 25"><path fill="currentColor" d="M10 0h7L7 25H0zm10 0h7L17 25h-7zm10 0h6L26 25h-6z"/></svg><canvas id="title"></canvas></h1>
+    <div class="zone"><b id="zone">ZONE 01</b><span id="location">外层壳体</span></div>
+  </div>
+  <nav>
+    <button id="network" title="线路地图 Tab" aria-label="线路地图"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg></button>
+    <button id="audio" title="声音 M" aria-label="切换声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor" stroke="none"/><path id="soundIcon" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+    <button id="help" title="操作指南 H" aria-label="操作指南"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2l-2 1.6v1.5M12 16v2"/></svg></button>
+    <button id="pause" title="暂停 Esc" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16M16 4v16"/></svg></button>
+  </nav>
+</header>
+<div id="instrument"><small id="serial"></small><button data-key="KeyF" title="F">提示 <b>F</b></button></div>
+<div id="charge" hidden></div><div id="hint" hidden></div>
+<footer>
+  <div class="status">
+    <svg id="form" viewBox="0 0 42 42"><path d="M1 11V1h10M31 1h10v10m0 20v10H31M11 41H1V31" stroke-width="1.5"/>
+      <path id="cube" d="M21 7l13 7v14l-13 7-13-7V14zM8 14l13 7 13-7m-13 7v14" fill="#54edff33"/>
+    </svg>
+    <div><strong id="mode">粒子形态</strong><small id="english">PARTICLE</small></div>
+  </div>
+  <div id="keys">
+    <span><kbd>A</kbd><kbd>D</kbd> 移动</span>
+    <span id="motion"><kbd>Space</kbd> 跳跃</span>
+    <span><kbd>Q</kbd> 离体 / 召回</span>
+    <span><kbd>E</kbd> 交互</span>
+    <span><kbd>R</kbd> 重生</span>
+  </div>
+  <div class="counter">
+    <svg viewBox="0 0 28 26" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M4 4h4V2h12v2h4v4h2v10h-5v5H7v-5H2V8h2zM6 10v6h6v-6zm10 0v6h6v-6zM9 20v4h2v-4zm8 0v4h2v-4zm-4 0v4h2v-4z"/></svg>
+    <span>残骸</span><b id="count">00</b><i id="max">/ 06</i>
+  </div>
+</footer>
+<div id="vertical" hidden><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button></div><div id="touch">
+  <div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="ShiftLeft">缓行</button></div>
+  <div><button data-key="KeyR">重生</button><button data-key="KeyE">交互</button><button id="action" data-key="KeyQ">离体</button><button id="jump" data-key="Space">跳跃</button></div>
+</div>
+<div id="handshake" hidden>
+  <small>PROTOCOL TERMINAL</small>
+  <strong id="result">HANDSHAKE PROTOCOL</strong>
+  <pre id="history"></pre><div class="bar"><div id="progress"></div></div>
+  <div id="message"></div>
+  <button id="again" hidden>重新开始</button>
+</div>
+<div id="overlay" hidden>
+  <section role="dialog" aria-modal="true" aria-labelledby="heading">
+    <small>THE LAST PROTOCOL</small>
+    <h2 id="heading">系统暂停</h2>
+    <div id="atlas" hidden>
+      <div id="routes"></div>
+      <div class="mapLegend">◆ 中继站　● 已探索　◇ 未发现　·　选择已探索的区域查看线路</div>
+      <div id="diagramTitle"></div>
+      <canvas id="diagram" width="620" height="112" aria-label="所选区域的电磁线路和设备"></canvas>
+      <div class="mapLegend">青线通电　橙色虚线断开　蓝线中继　○ 线圈　紫色回声　白点当前位置</div>
+      <p>在蓝站按 Q，向下接入干线。左右选择已到访的站，按 E 接管，按 Q 返回。经过每站需松开方向再继续。</p>
+      <div id="echoes"></div>
+    </div>
+    <div id="guide">
+      <p><b>A / D</b> 或方向键移动，<b>Space</b> 跳跃，<b>Shift</b> 缓行。</p>
+      <p><b>Q</b> 在青色接入轨或蓝色中继站离体。WASD 沿线移动，岔口选方向。实体留在原处。按 Q 召回。<b>E</b> 操作节点、接管休眠机体或启动协议。</p>
+      <p>流体遇撞击会硬化。反弹至发光凹槽可自动折叠躲藏。观察弹道，按 <b>方向 + Space</b> 主动弹出，按 S + Space 下落。</p>
+      <p><b>R</b> 留下残骸并在检查点重生。残骸能垫脚、承重和挡光。超限时回收最早的残骸。</p>
+      <p>琥珀色断口需要机体或残骸导通。圆形线圈可为附近踏板供电、干扰扫描，还能让接入轨和残骸成为弹射台。紫色信号藏着载体记录。</p>
+      <p><b>Tab</b> 线路地图 · <b>F</b> 先获取线索，再按查看解法 · <b>Esc</b> 暂停或继续 · <b>M</b> 声音 · <b>H</b> 指南</p>
+    </div>
+    <button id="resume">继续游戏</button>
+    <button id="reset">返回检查点并清空残骸</button>
+  </section>
+</div>
+<div id="loading">正在连接终端 …</div>
+<script src="js/ui.js"></script>
+<script type="module">
+async function loadThree(){
+  const remote=import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js')
+  const timeout=new Promise((_,reject)=>setTimeout(reject,2200))
+  try{return await Promise.race([remote,timeout])}
+  catch {
+    return new Promise((resolve,reject)=>{
+      const s=document.createElement('script')
+      s.src='vendor/three.local.js'
+      s.onload=()=>resolve(window.THREE)
+      s.onerror=reject
+      document.head.appendChild(s)
+    })
+  }
+}
+let scene
+try {
+  scene=createScene(await loadThree(),$('stage'))
+  $('loading').hidden=true
+} catch(e){
+  $('loading').textContent='无法启动，请检查 WebGL 2 支持和 vendor 文件夹。'
+  throw e
+}
+// 标题使用自绘的像素字形，避免依赖系统英文字体。
+const letters={T:[31,31,4,4,4,4,4],H:[17,17,17,31,17,17,17],E:[31,16,16,30,16,16,31],
+  L:[16,16,16,16,16,16,31],A:[14,17,17,31,17,17,17],S:[15,16,16,14,1,1,30],
+  P:[30,17,17,30,16,16,16],R:[30,17,17,30,20,18,17],O:[14,17,17,17,17,17,14],C:[15,16,16,16,16,16,15]}
+const title=$('title'),tc=title.getContext('2d')
+title.width=215;title.height=14;tc.fillStyle='#f5f5ec'
+let cursor=0
+for(const ch of 'THE LAST PROTOCOL'){
+  letters[ch]?.forEach((row,i)=>{
+    for(let j=0;j<5;j++)if(row&(16>>j))tc.fillRect(cursor+j*2,i*2,3,2)
+  })
+  cursor+=ch===' '?7:13
+}
+function onEvent(type,x,y){
+  scene.burst(type,x,y)
+  const notes={alarm:[1900,450,.3,'triangle'],jump:[200,550,.2],switch:[1120,320,.29],deny:[160,100,.22,'square'],
+    activate:[520,1050,.48],impact:[165,33,.61,'triangle'],death:[180,24,.68,'sawtooth'],
+    spawn:[130,620,.6],checkpoint:[600,800,.4]}
+  tone(...notes[type])
+}
+let game=new Protocol(onEvent),panel='',last=performance.now(),acc=0
+const held=new Set(),pressed=new Set()
+function clearInput(){held.clear();pressed.clear()}
+function menu(next){
+  if(game.terminal)return
+  panel=next
+  clearInput()
+  $('overlay').hidden=!panel
+  $('guide').hidden=panel!=='help'
+  $('atlas').hidden=panel!=='map'
+  $('reset').hidden=panel==='map'
+  $('overlay').classList.toggle('mapping',panel==='map')
+  if(panel==='map')drawAtlas(game)
+  $('heading').textContent=panel==='map'?'线路地图':panel==='help'?'操作指南':'系统暂停'
+  if(panel){
+    $('resume').focus({preventScroll:true})
+    $('overlay').querySelector('section').scrollTop=0
+  }
+}
+$('network').onclick=()=>menu(panel?'':'map')
+$('pause').onclick=()=>menu(panel?'':'pause')
+$('resume').onclick=()=>menu('')
+$('help').onclick=()=>menu(panel?'':'help')
+$('reset').onclick=()=>{game.reset();menu('')}
+$('again').onclick=()=>{game=new Protocol(onEvent);clearInput();$('handshake').hidden=true}
+$('audio').onclick=()=>{
+  sound=!sound
+  enableAudio()
+  if(volume)volume.gain.value=sound ? .16 : 0
+  $('soundIcon').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6l-6 6')
+  tone(620,800,.18)
+}
+const key=code=>({ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowUp:'KeyW',ArrowDown:'KeyS',ShiftRight:'ShiftLeft'}[code]||code)
+function press(code){
+  if(!held.has(code))pressed.add(code)
+  held.add(code)
+}
+window.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.code==='Tab'&&(!panel||panel==='map')&&!game.terminal){e.preventDefault();if(!e.repeat)$('network').click();return}
+  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()
+  if(e.repeat)return
+  enableAudio()
+  if(e.code==='Escape')return $('pause').click()
+  if(e.code==='KeyH')return $('help').click()
+  if(e.code==='KeyM')return $('audio').click()
+  if(!panel&&!game.terminal)press(key(e.code))
+})
+window.addEventListener('keyup',e=>held.delete(key(e.code)))
+window.addEventListener('blur',clearInput)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!panel)menu('pause')})
+document.addEventListener('pointerdown',enableAudio)
+for(const btn of document.querySelectorAll('[data-key]')){
+  btn.onpointerdown=e=>{
+    btn.setPointerCapture(e.pointerId)
+    press(btn.dataset.key)
+  }
+  btn.onlostpointercapture=()=>held.delete(btn.dataset.key)
+}
+function loop(now){
+  const dt=Math.min(.08,(now-last)/1000)
+  last=now
+  if(!panel){
+    acc+=dt
+    while(acc>=1/120){
+      game.step(1/120,held,pressed)
+      pressed.clear()
+      acc-=1/120
+    }
+    ambience(game)
+    hud(game,scene.render(game,dt,held))
+  }else if(scene.needsFrame)scene.render(game,0)
+  requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop)
+</script>
+</body>
+</html>
