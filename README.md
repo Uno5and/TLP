@@ -1,5 +1,9 @@
 ﻿# THE LAST PROTOCOL · 最终协议 V0.3
 
+**在线试玩 / Live Demo：** [THE LAST PROTOCOL · 最终协议](https://tlp.tcommon.top/)
+
+[中文](README.md) | [English](README.en.md)
+
 完整解压，保留同级 JS、CSS、js、levels、vendor 目录，用支持 WebGL 2 的浏览器打开 `index.html`。无须安装或启动服务。页面优先从 jsDelivr 加载 Three.js r170，连接失败或超时后使用本地副本。第一次按键或点击后启用声音。推荐键盘或横屏触控。
 
 ## 第一次游玩
